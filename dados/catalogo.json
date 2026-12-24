@@ -1,0 +1,513 @@
+{
+ "categorias": [
+  {
+   "id": "jogador",
+   "nome": "JOGADOR",
+   "icone": "◆"
+  },
+  {
+   "id": "armas",
+   "nome": "ARMAS",
+   "icone": "✦"
+  },
+  {
+   "id": "combate",
+   "nome": "COMBATE",
+   "icone": "⚔"
+  },
+  {
+   "id": "itens",
+   "nome": "ITENS & DINHEIRO",
+   "icone": "$"
+  },
+  {
+   "id": "personagem",
+   "nome": "PERSONAGEM",
+   "icone": "☗"
+  }
+ ],
+ "opcoes": [
+  {
+   "id": "deus",
+   "cat": "jogador",
+   "nome": "Modo Deus",
+   "desc": "Os ataques dos inimigos não te acertam.",
+   "scripts": [
+    "291"
+   ],
+   "tecla": "Ctrl+F1"
+  },
+  {
+   "id": "invisivel",
+   "cat": "jogador",
+   "nome": "Modo invisível",
+   "desc": "Os inimigos não te enxergam.",
+   "scripts": [
+    "1365"
+   ],
+   "tecla": "Ctrl+F2"
+  },
+  {
+   "id": "vida",
+   "cat": "jogador",
+   "nome": "Editar vida",
+   "desc": "Mostra e muda a vida atual e a máxima. Leve um golpe ou cure-se uma vez para carregar.",
+   "scripts": [
+    "383"
+   ],
+   "valores": [
+    {
+     "nome": "Vida atual",
+     "end": "Player_hp",
+     "offs": [
+      "0"
+     ],
+     "tipo": "4bytes"
+    },
+    {
+     "nome": "Vida máxima",
+     "end": "Player_hp",
+     "offs": [
+      "8"
+     ],
+     "tipo": "4bytes"
+    }
+   ]
+  },
+  {
+   "id": "tempo",
+   "cat": "jogador",
+   "nome": "Congelar o tempo do jogo",
+   "desc": "Para o relógio do jogo.",
+   "scripts": [
+    "1369"
+   ]
+  },
+  {
+   "id": "fov",
+   "cat": "jogador",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "fov",
+   "valor": "20",
+   "nome": "Campo de visão (FOV)",
+   "desc": "Abre a visão da câmera. Ligado = +20 graus; ajuste abaixo (0 a 60).",
+   "scripts": [],
+   "valores": [
+    {
+     "nome": "Graus a mais",
+     "arquivo": true,
+     "atalhos": [
+      10,
+      20,
+      30,
+      45
+     ]
+    }
+   ]
+  },
+  {
+   "id": "municao",
+   "cat": "armas",
+   "nome": "Munição infinita",
+   "desc": "O pente fica sempre cheio (vale depois do primeiro tiro).",
+   "scripts": [
+    "28"
+   ],
+   "tecla": "Ctrl+F3"
+  },
+  {
+   "id": "reserva",
+   "cat": "armas",
+   "nome": "Munição de reserva 999",
+   "desc": "Depois de recarregar, a munição guardada vira 999.",
+   "scripts": [
+    "4"
+   ]
+  },
+  {
+   "id": "coice",
+   "cat": "armas",
+   "nome": "Sem coice",
+   "desc": "A arma não pula ao atirar.",
+   "scripts": [
+    "276"
+   ]
+  },
+  {
+   "id": "mira",
+   "cat": "armas",
+   "nome": "Mira perfeita",
+   "desc": "A mira não abre; todo tiro vai no centro.",
+   "scripts": [
+    "45"
+   ]
+  },
+  {
+   "id": "atributos",
+   "cat": "armas",
+   "nome": "Editor da arma (recarga e cadência)",
+   "desc": "Troque de arma uma vez para carregar os dados.",
+   "scripts": [
+    "327"
+   ],
+   "valores": [
+    {
+     "nome": "Velocidade de recarga (1 = normal)",
+     "end": "lod",
+     "offs": [],
+     "tipo": "float"
+    },
+    {
+     "nome": "Cadência personalizada (0 desliga, 1 liga)",
+     "end": "ss+20",
+     "offs": [],
+     "tipo": "byte"
+    },
+    {
+     "nome": "Intervalo entre tiros (menor = mais rápido)",
+     "end": "ss+8",
+     "offs": [],
+     "tipo": "float"
+    }
+   ]
+  },
+  {
+   "id": "dano",
+   "cat": "armas",
+   "nome": "Editor de dano das armas",
+   "desc": "Vale para todas as armas. 0 = usa o padrão da arma.",
+   "scripts": [
+    "986"
+   ],
+   "valores": [
+    {
+     "nome": "Multiplicador de dano",
+     "end": "wp+28",
+     "offs": [],
+     "tipo": "float"
+    },
+    {
+     "nome": "Multiplicador de atordoamento",
+     "end": "wp",
+     "offs": [],
+     "tipo": "float"
+    },
+    {
+     "nome": "Chance de crítico",
+     "end": "dwp",
+     "offs": [],
+     "tipo": "float"
+    },
+    {
+     "nome": "Dano crítico",
+     "end": "dwp+8",
+     "offs": [],
+     "tipo": "float"
+    }
+   ]
+  },
+  {
+   "id": "laser",
+   "cat": "armas",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "laser",
+   "valor": "1",
+   "nome": "Mira laser",
+   "desc": "Quando você puxa a mira, um ponto vermelho marca onde o tiro vai acertar, no lugar da mira branca do jogo. Desligado, a mira branca volta.",
+   "scripts": []
+  },
+  {
+   "id": "aparar",
+   "cat": "combate",
+   "nome": "Aparar automático",
+   "desc": "Bloqueio perfeito sozinho quando um ataque chega.",
+   "scripts": [
+    "383",
+    "388"
+   ]
+  },
+  {
+   "id": "segurar",
+   "cat": "combate",
+   "nome": "Segurar defesa = bloqueio perfeito",
+   "desc": "Segurando a defesa, todo bloqueio é perfeito.",
+   "scripts": [
+    "391"
+   ]
+  },
+  {
+   "id": "bloqueio",
+   "cat": "combate",
+   "nome": "Bloqueio automático",
+   "desc": "Bloqueia sozinho (bloqueio normal).",
+   "scripts": [
+    "392"
+   ]
+  },
+  {
+   "id": "pisao",
+   "cat": "combate",
+   "nome": "Execução corpo a corpo sempre disponível",
+   "desc": "O pisão/execução funciona com qualquer vida do inimigo.",
+   "scripts": [
+    "1224"
+   ]
+  },
+  {
+   "id": "morte",
+   "cat": "combate",
+   "nome": "Execução mata na hora",
+   "desc": "A execução corpo a corpo mata o inimigo de uma vez.",
+   "scripts": [
+    "1224",
+    "1230"
+   ]
+  },
+  {
+   "id": "dinheiro",
+   "cat": "itens",
+   "nome": "Dinheiro (pontos da loja)",
+   "desc": "Abra a loja para carregar. Depois de mudar, compre ou venda algo para atualizar.",
+   "scripts": [
+    "136"
+   ],
+   "tecla": "Ctrl+F4",
+   "valores": [
+    {
+     "nome": "Pontos",
+     "end": "money",
+     "offs": [
+      "90"
+     ],
+     "tipo": "4bytes",
+     "atalhos": [
+      100000,
+      1000000,
+      9999999
+     ]
+    }
+   ]
+  },
+  {
+   "id": "cp",
+   "cat": "itens",
+   "nome": "Pontos CP",
+   "desc": "Abra a loja de conteúdo especial para carregar.",
+   "scripts": [
+    "296"
+   ],
+   "valores": [
+    {
+     "nome": "CP",
+     "end": "cp",
+     "offs": [
+      "10"
+     ],
+     "tipo": "4bytes",
+     "atalhos": [
+      10000,
+      99999
+     ]
+    }
+   ]
+  },
+  {
+   "id": "item",
+   "cat": "itens",
+   "nome": "Quantidade do item",
+   "desc": "Mova um item no inventário para carregar (só consumíveis).",
+   "scripts": [
+    "9"
+   ],
+   "valores": [
+    {
+     "nome": "Quantidade",
+     "end": "get_item",
+     "offs": [
+      "0"
+     ],
+     "tipo": "4bytes"
+    },
+    {
+     "nome": "Máximo por espaço",
+     "end": "get_item",
+     "offs": [
+      "-4"
+     ],
+     "tipo": "4bytes"
+    }
+   ]
+  },
+  {
+   "id": "materiais",
+   "cat": "itens",
+   "nome": "Fabricar sem materiais",
+   "desc": "Fabrica mesmo sem ter os materiais.",
+   "scripts": [
+    "546"
+   ],
+   "valores": [
+    {
+     "nome": "Não precisa de sangue infectado (0/1)",
+     "end": "jc",
+     "offs": [],
+     "tipo": "byte"
+    }
+   ]
+  },
+  {
+   "id": "destacar",
+   "cat": "itens",
+   "nome": "Destacar itens interativos",
+   "desc": "Itens e objetos usáveis ficam marcados.",
+   "scripts": [
+    "312"
+   ]
+  },
+  {
+   "id": "pers_hunk",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "hunk",
+   "nome": "Comandante (HUNK)",
+   "desc": "Tático todo de preto, máscara de gás de lentes vermelhas. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_leon_0153",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "leon_0153",
+   "nome": "Leon - uniforme RPD",
+   "desc": "O uniforme de policial de Raccoon City. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_grace",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "grace",
+   "nome": "Grace",
+   "desc": "Jaqueta de couro vermelha e moletom com capuz. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_grace_fbi",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "grace_fbi",
+   "nome": "Grace - jaqueta azul",
+   "desc": "Blazer azul-marinho. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_sherry",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "sherry",
+   "nome": "Sherry",
+   "desc": "Camisa branca e saia. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch8000",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch8000",
+   "nome": "Homem da cicatriz",
+   "desc": "Terno branco e sobretudo preto. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch5100",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch5100",
+   "nome": "Velho do capacete de lente",
+   "desc": "Capuz cinza e óculos mecânico. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch1500",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch1500",
+   "nome": "Careca de terno e óculos",
+   "desc": "Terno escuro e gravata vinho. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch1510",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch1510",
+   "nome": "Homem de headset e colete",
+   "desc": "Camisa branca, colete e headset. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch1800",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch1800",
+   "nome": "Loira de casaco",
+   "desc": "Casaco vinho e calça jeans. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_ch1300",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "ch1300",
+   "nome": "Mulher pálida",
+   "desc": "Roupa branca. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "pers_merc",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "merc",
+   "nome": "Mercenário",
+   "desc": "Capacete, máscara e casaco de pele. Troca na hora; ligar um desliga o outro.",
+   "scripts": []
+  },
+  {
+   "id": "armas",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "armas",
+   "valor": "1",
+   "nome": "Ocultar armas guardadas",
+   "desc": "Esconde as armas nas costas, no coldre e na cintura. A arma que você saca aparece normalmente.",
+   "scripts": []
+  }
+ ]
+}
