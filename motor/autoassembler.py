@@ -8,6 +8,7 @@ import re
 import struct
 
 import keystone
+from .idioma import t
 
 KS = keystone.Ks(keystone.KS_ARCH_X86, keystone.KS_MODE_64)
 
@@ -38,6 +39,27 @@ def separar(txt):
         raise ErroScript("script sem [ENABLE]/[DISABLE]")
     f = lambda s: [l.strip() for l in s.splitlines() if l.strip()]
     return f(m.group(1)), f(m.group(2))
+
+
+def _bate_padrao(padrao, dados):
+    """Os bytes lidos AO VIVO batem com o padrão AOB (?? = qualquer)?"""
+    toks = padrao.split()
+    if dados is None or len(dados) < len(toks):
+        return False
+    return all(t in ("??", "?", "*") or int(t, 16) == dados[i] for i, t in enumerate(toks))
+
+
+def _dbs_disable(linhas):
+    """Bytes de cada 'db' do [DISABLE] (os originais que o autor da tabela anotou)."""
+    out = []
+    for l in linhas:
+        m = re.match(r"(?:[\w.+\-$ ]+:\s*)?db\s+(.*)$", l, re.I)
+        if not m:
+            continue
+        toks = [t for t in re.split(r"[\s,]+", m.group(1)) if t]
+        if toks and all(re.fullmatch(r"[0-9A-Fa-f]{1,2}", t) for t in toks):
+            out.append(bytes(int(t, 16) for t in toks))
+    return out
 
 
 def _float_hex(m):
@@ -202,7 +224,9 @@ class Script:
         return self._montar(linha, addr, sim)
 
     # ---------------- ligar ----------------
-    def ligar(self, ctx):
+    def ligar(self, ctx, zerar=()):
+        """zerar: símbolos (alloc) a zerar antes de pôr o desvio — ex.: ponteiro guardado de uma
+        ligação anterior, que apontaria para um objeto que o jogo já liberou."""
         if self.ativo:
             return
         self.ctx = ctx
@@ -217,8 +241,16 @@ class Script:
                 nome, _mod, pat = [x.strip() for x in m.group(2).split(",", 2)]
                 hits = proc.aob(pat)
                 if len(hits) != 1:
-                    raise ErroScript(f"padrão {nome} achado {len(hits)} vezes (esperado 1)"
-                                     + (" — esta versão do jogo mudou" if not hits else ""))
+                    raise ErroScript(t(f"padrão {nome} achado {len(hits)} vezes (esperado 1)",
+                                       f"pattern {nome} found {len(hits)} times (expected 1)")
+                                     + (t(" — esta versão do jogo mudou", " — this game version changed")
+                                        if not hits else ""))
+                # a busca usa a cópia tirada ao conectar: confere de novo AO VIVO no endereço
+                if not _bate_padrao(pat, proc.ler(hits[0], len(pat.split()))):
+                    raise ErroScript(t(f"o código em {nome} não é mais o esperado (já alterado por outro "
+                                       "programa ou outra versão do jogo). Nada foi escrito.",
+                                       f"the code at {nome} is not what was expected (already changed by another "
+                                       "program or a different game version). Nothing was written."))
                 sim[nome.lower()] = hits[0]
             elif cmd == "alloc":
                 a = [x.strip() for x in m.group(2).split(",")]
@@ -308,6 +340,26 @@ class Script:
             if orig is None:
                 raise ErroScript(f"não consegui ler {hex(a)}")
             self.originais.append((a, orig))
+        # confere os bytes AO VIVO de cada trecho a alterar com o 'db' original do [DISABLE]
+        # (o endereço anotado no [DISABLE] às vezes está errado na tabela; compara pelo conteúdo)
+        dbs = _dbs_disable(self.dis)
+        if dbs:
+            grupos = []
+            for a, orig in self.originais:
+                if grupos and grupos[-1][0] + len(grupos[-1][1]) == a:
+                    grupos[-1][1] += orig
+                else:
+                    grupos.append([a, bytearray(orig)])
+            for a, orig in grupos:
+                if not any(bytes(orig) == d or bytes(orig).startswith(d) for d in dbs):
+                    raise ErroScript(t(f"os bytes em re9.exe+{a - proc.base:X} não batem com o original "
+                                       "da tabela (código já alterado ou versão diferente). Nada foi escrito.",
+                                       f"the bytes at re9.exe+{a - proc.base:X} do not match the original "
+                                       "(code already changed or different version). Nothing was written."))
+        for nome in zerar:
+            a = self.allocs.get(nome.lower())
+            if a and not proc.escrever(a, b"\0" * 8):
+                raise ErroScript(f"não consegui limpar {nome}")
         for a, b in fora:
             if b and not proc.escrever(a, b, codigo=True):
                 raise ErroScript(f"falha ao escrever em {hex(a)}")
@@ -339,7 +391,8 @@ class Script:
             return
         if not self._restaurar():
             self.pendente = True
-            raise ErroScript("não consegui desfazer a alteração no jogo (tente de novo ou reinicie o jogo)")
+            raise ErroScript(t("não consegui desfazer a alteração no jogo (tente de novo ou reinicie o jogo)",
+                                "could not undo the change in the game (try again or restart the game)"))
         self.pendente = False
         for r in self.registrados:
             self.ctx.globais.pop(r, None)

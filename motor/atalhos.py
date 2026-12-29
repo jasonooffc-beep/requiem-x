@@ -21,10 +21,11 @@ def interpretar(texto):
 
 
 class Atalhos:
-    def __init__(self, mapa, callback):
-        """mapa: {id: 'Ctrl+F1'}; callback(id)."""
+    def __init__(self, mapa, callback, registrar=None):
+        """mapa: {id: 'Ctrl+F1'}; callback(id); registrar(msg) escreve no console do trainer."""
         self.mapa = mapa
         self.cb = callback
+        self.registrar = registrar
         self.falhas = []
         threading.Thread(target=self._laco, daemon=True).start()
 
@@ -36,6 +37,14 @@ class Atalhos:
                 ids[n] = oid
             else:
                 self.falhas.append(tecla)
+        if self.falhas and self.registrar:
+            try:
+                from .idioma import t
+                self.registrar(t("Atalhos que não puderam ser registrados (outro programa já usa?): ",
+                                 "Hotkeys that could not be registered (used by another program?): ")
+                               + ", ".join(self.falhas))
+            except Exception:  # noqa
+                pass
         msg = wt.MSG()
         while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
             if msg.message == WM_HOTKEY and msg.wParam in ids:

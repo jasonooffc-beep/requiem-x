@@ -13,6 +13,8 @@ It is a small Python app (pywebview UI) that:
   `<game>\reframework\autorun\` for the live character swap, laser sight, FOV and hidden weapons.
   The trainer only writes small flag files in `<game>\reframework\data\requiemx\` to switch them on/off.
 
+No game files are included: the character swap only uses models already installed with the game.
+
 REFramework (praydog, MIT) is a separate requirement and is **not** included.
 
 ## Why antivirus tools may flag it
@@ -49,6 +51,8 @@ Run from source instead: `py -3.12 app.py`.
 | `motor/autoassembler.py` | small Cheat-Engine-style Auto Assembler interpreter (keystone) |
 | `motor/trainer.py` | option catalogue, switch on/off, version lock (1.3.2) |
 | `motor/personagem.py` | installs/removes the REFramework script and flag files |
+| `motor/idioma.py` | interface language (en, pt, es, ja, zh; texts in `dados/idiomas.json`) |
+| `motor/dlc.py` | checks whether an owned DLC outfit is installed (reads the .pak index only) |
 | `motor/atalhos.py` | global hotkeys (RegisterHotKey) |
 | `motor/pak.py` | RE Engine .pak writer (not used by the release) |
 | `ui/index.html` | interface |

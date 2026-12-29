@@ -3,6 +3,7 @@ import ctypes
 import ctypes.wintypes as wt
 import re
 import struct
+from .idioma import t
 
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
@@ -61,15 +62,28 @@ def achar_pid(nome):
     return pid
 
 
+class ErroAcesso(RuntimeError):
+    """OpenProcess deu erro 5 (acesso negado): o jogo roda com mais privilégio que o trainer."""
+
+
+# proteções de página que permitem ler E escrever
+PAGINAS_RW = {0x04, 0x08, 0x40, 0x80}   # READWRITE, WRITECOPY, EXECUTE_READWRITE, EXECUTE_WRITECOPY
+PAGE_GUARD, PAGE_NOACCESS = 0x100, 0x01
+
+
 class Processo:
     def __init__(self, nome="re9.exe"):
         self.nome = nome
         self.pid = achar_pid(nome)
         if not self.pid:
-            raise RuntimeError("jogo não está aberto")
+            raise RuntimeError(t("jogo não está aberto", "the game is not running"))
         self.h = k32.OpenProcess(PROCESS_ACCESS, False, self.pid)
         if not self.h:
-            raise RuntimeError(f"não consegui abrir o jogo (erro {ctypes.get_last_error()})")
+            err = ctypes.get_last_error()
+            if err == 5:
+                raise ErroAcesso(t("o jogo está rodando como administrador: abra o trainer como administrador também",
+                                   "the game is running as administrator: run the trainer as administrator too"))
+            raise RuntimeError(t(f"não consegui abrir o jogo (erro {err})", f"could not open the game (error {err})"))
         snap = k32.CreateToolhelp32Snapshot(0x18, self.pid)
         me = MODULEENTRY32W()
         me.dwSize = ctypes.sizeof(me)
@@ -122,15 +136,35 @@ class Processo:
         return struct.unpack("<" + fmt, d)[0] if d else None
 
     def escrever_tipo(self, addr, tipo, valor):
-        fmt, n = TIPOS[tipo]
-        if fmt in "fd":
-            valor = float(valor)
-        else:
-            valor = int(valor)
-        return self.escrever(addr, struct.pack("<" + fmt, valor))
+        return self.escrever(addr, empacotar(tipo, valor))
+
+    def regiao_rw(self, addr, n=8):
+        """O endereço está numa região commit, com leitura+escrita, e cabe n bytes nela?"""
+        if not addr or addr < 0x10000 or addr >= 0x7FFFFFFFFFFF:
+            return False
+        mbi = MBI()
+        if not k32.VirtualQueryEx(self.h, ctypes.c_void_p(addr), ctypes.byref(mbi), ctypes.sizeof(mbi)):
+            return False
+        if mbi.State != MEM_COMMIT:
+            return False
+        prot = mbi.Protect
+        if prot & (PAGE_GUARD | PAGE_NOACCESS) or (prot & 0xFF) not in PAGINAS_RW:
+            return False
+        fim = (mbi.BaseAddress or 0) + mbi.RegionSize
+        return addr + n <= fim
 
     def ponteiro(self, addr):
         return self.ler_tipo(addr, "qword")
+
+    def pe_assinatura(self):
+        """(TimeDateStamp, SizeOfImage) do cabeçalho PE do módulo carregado, ou None."""
+        cab = self.ler(self.base, 0x400)
+        if not cab or cab[:2] != b"MZ":
+            return None
+        pe = struct.unpack_from("<I", cab, 0x3C)[0]
+        if pe + 24 + 60 > len(cab) or cab[pe:pe + 4] != b"PE\0\0":
+            return None
+        return struct.unpack_from("<I", cab, pe + 8)[0], struct.unpack_from("<I", cab, pe + 24 + 56)[0]
 
     # ---------- imagem do módulo / busca de padrões ----------
     def imagem(self):
@@ -167,7 +201,7 @@ class Processo:
                                        PAGE_EXECUTE_READWRITE)
                 if p:
                     return p
-        raise RuntimeError("não consegui reservar memória perto do jogo")
+        raise RuntimeError(t("não consegui reservar memória perto do jogo", "could not reserve memory near the game"))
 
     def liberar(self, addr):
         k32.VirtualFreeEx(self.h, ctypes.c_void_p(addr), 0, MEM_RELEASE)
@@ -177,3 +211,23 @@ TIPOS = {
     "byte": ("B", 1), "2bytes": ("H", 2), "4bytes": ("i", 4), "qword": ("Q", 8),
     "float": ("f", 4), "double": ("d", 8),
 }
+FAIXAS_INT = {"B": (0, 0xFF), "H": (0, 0xFFFF), "i": (-2**31, 2**31 - 1), "Q": (0, 2**64 - 1)}
+
+
+def empacotar(tipo, valor):
+    """Converte e confere a faixa ANTES do struct.pack (ValueError com mensagem clara)."""
+    import math
+    fmt, _n = TIPOS[tipo]
+    if fmt in "fd":
+        valor = float(valor)
+        if not math.isfinite(valor) or (fmt == "f" and abs(valor) > 3.4e38):
+            raise ValueError(f"valor fora da faixa para {tipo}")
+    else:
+        f = float(valor)
+        if not math.isfinite(f) or f != int(f):
+            raise ValueError(t("use um número inteiro", "use a whole number"))
+        valor = int(f)
+        lo, hi = FAIXAS_INT[fmt]
+        if not lo <= valor <= hi:
+            raise ValueError(t(f"valor fora da faixa ({lo} a {hi})", f"value out of range ({lo} to {hi})"))
+    return struct.pack("<" + fmt, valor)

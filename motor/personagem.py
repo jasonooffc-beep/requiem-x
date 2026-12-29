@@ -13,6 +13,7 @@ import re
 import shutil
 
 from .processo import achar_pid
+from .idioma import t, atual as idioma_atual
 
 PASTA_RE9 = "RESIDENT EVIL requiem BIOHAZARD requiem"
 PADRAO_STEAM = r"C:\Program Files (x86)\Steam"
@@ -150,10 +151,11 @@ def pak_antigo_pendente(mod_id):
 
 
 SCRIPTS_ANTIGOS = ["requiemx_hunk.lua"]
-VERSAO_SCRIPT = "1.0.0"
-URL_REFRAMEWORK_MSG = ("REFramework is required / o REFramework é necessário: install it from "
-                       "nexusmods.com/residentevilrequiem/mods/13 (put dinput8.dll in the game folder), "
-                       "then try again.")                   # igual à que o Lua grava em carregado.txt   # versões anteriores do script (substituídas pelo novo)
+VERSAO_SCRIPT = "1.1.0"
+URL_REFRAMEWORK_MSG = ("O REFramework é necessário: instale de nexusmods.com/residentevilrequiem/mods/13 "
+                       "(coloque o dinput8.dll na pasta do jogo) e tente de novo.",
+                       "REFramework is required: install it from nexusmods.com/residentevilrequiem/mods/13 "
+                       "(put dinput8.dll in the game folder), then try again.")                   # igual à que o Lua grava em carregado.txt   # versões anteriores do script (substituídas pelo novo)
 
 
 def ler_flag(flag):
@@ -169,6 +171,8 @@ def ler_flag(flag):
 def ativo(o):
     """A opção está ligada? (o conteúdo da flag é o valor dela; nas de número, qualquer valor ≠ 0)."""
     v = ler_flag(o["flag"])
+    if v is None:
+        v = o.get("padrao")        # nunca mexida: vale o que o script faz de fábrica
     if v is None or v in ("", "0"):
         return False
     return True if o.get("valores") else v == o["valor"]
@@ -230,6 +234,9 @@ def script_carregou():
 def escrever_flag(flag, valor):
     """Grava num arquivo temporário e troca de uma vez (o jogo nunca lê a flag pela metade)."""
     jogo = pasta_jogo()
+    if not jogo:      # antes dava TypeError em os.path.join(None, ...)
+        raise OSError(t("não achei a pasta do RE9 (abra o jogo uma vez com o trainer aberto)",
+                        "could not find the RE9 folder (open the game once with the trainer running)"))
     f = _flag(jogo, flag)
     os.makedirs(os.path.dirname(f), exist_ok=True)
     tmp = f + ".tmp"
@@ -247,15 +254,19 @@ def preparar(script_origem, dll_reframework):
     try:
         return _preparar(script_origem, dll_reframework)
     except OSError as e:
-        raise ErroInstalacao(f"não consegui instalar ({e.strerror or e}). "
-                             "Feche o jogo e rode o trainer de novo; se continuar, rode como administrador.")
+        raise ErroInstalacao(t(f"não consegui instalar ({e.strerror or e}). "
+                               "Feche o jogo e rode o trainer de novo; se continuar, rode como administrador.",
+                               f"could not install ({e.strerror or e}). "
+                               "Close the game and run the trainer again; if it keeps failing, run it as administrator."))
 
 
 def _preparar(script_origem, dll_reframework):
     jogo = pasta_jogo()
     if not os.path.exists(script_origem):
-        raise ErroInstalacao(f"falta o arquivo {os.path.basename(script_origem)} na pasta mods do trainer "
-                             "(extraia o zip inteiro).")
+        raise ErroInstalacao(t(f"falta o arquivo {os.path.basename(script_origem)} na pasta mods do trainer "
+                               "(extraia o zip inteiro).",
+                               f"the file {os.path.basename(script_origem)} is missing from the trainer's mods "
+                               "folder (extract the whole zip)."))
     reg = _registro(jogo)
     rodando = bool(achar_pid("re9.exe"))
     if not rodando:
@@ -266,15 +277,18 @@ def _preparar(script_origem, dll_reframework):
     if not tem_reframework(jogo):
         if not os.path.exists(dll_reframework):
             # versão do Nexus: o REFramework é requisito (não vem no zip)
-            raise ErroInstalacao(URL_REFRAMEWORK_MSG)
+            raise ErroInstalacao(t(*URL_REFRAMEWORK_MSG))
         if rodando:
-            return True, "Feche o jogo para instalar o REFramework (só da primeira vez)."
+            return True, t("Feche o jogo para instalar o REFramework (só da primeira vez).",
+                            "Close the game to install REFramework (first time only).")
         shutil.copyfile(dll_reframework, dll)
         reg["_reframework"] = {"instalado_por_nos": True, "sha": _sha(dll)}
-        extra.append("REFramework instalado")
+        extra.append(t("REFramework instalado", "REFramework installed"))
     elif (reg.get("_reframework") or {}).get("sha") != _sha(dll) and not _eh_reframework(dll):
-        raise ErroInstalacao("já existe um dinput8.dll na pasta do jogo que não é o REFramework "
-                             "(outro mod?). Não vou substituir: remova-o ou instale o REFramework à mão.")
+        raise ErroInstalacao(t("já existe um dinput8.dll na pasta do jogo que não é o REFramework "
+                               "(outro mod?). Não vou substituir: remova-o ou instale o REFramework à mão.",
+                               "there is already a dinput8.dll in the game folder that is not REFramework "
+                               "(another mod?). It will not be replaced: remove it or install REFramework by hand."))
     destino = _script_destino(jogo, script_origem)
     novo = open(script_origem, "rb").read()
     atual = open(destino, "rb").read() if os.path.exists(destino) else None
@@ -284,7 +298,7 @@ def _preparar(script_origem, dll_reframework):
             h.write(novo)
         if rodando:
             reiniciar = True     # o REFramework só lê scripts novos ao abrir o jogo (ou "Reset scripts")
-        extra.append("script atualizado")
+        extra.append(t("script atualizado", "script updated"))
     for velho in SCRIPTS_ANTIGOS:
         pv = os.path.join(os.path.dirname(destino), velho)
         if os.path.exists(pv):
@@ -298,33 +312,39 @@ def _preparar(script_origem, dll_reframework):
         os.remove(antiga)           # só chega aqui se a migração deu certo
     for mod_id in list(reg):
         if not mod_id.startswith("_") and _remover_pak_antigo(jogo, reg, mod_id):
-            extra.append("pacote antigo removido")
+            extra.append(t("pacote antigo removido", "old package removed"))
     reg["script"] = {"modo": "ao_vivo", "arquivo": os.path.basename(script_origem)}
     _salvar(jogo, reg)
     return reiniciar, ", ".join(extra)
 
 
-def ligar(o, script_origem, dll_reframework, valor=None):
+def ligar(o, script_origem, dll_reframework, valor=None, dlc_ids=None):
     jogo = pasta_jogo()
     if not jogo:
-        return {"ok": False, "msg": "Não achei a pasta do RE9. Abra o jogo uma vez com o trainer aberto."}
+        return {"ok": False, "msg": t("Não achei a pasta do RE9. Abra o jogo uma vez com o trainer aberto.",
+                                       "Could not find the RE9 folder. Open the game once with the trainer running.")}
     try:
         reiniciar, extra = preparar(script_origem, dll_reframework)
         if not tem_reframework(jogo):
             return {"ok": False, "msg": extra}
+        escrever_flag("idioma", idioma_atual())     # menu do script no jogo no mesmo idioma
+        if dlc_ids is not None:
+            escrever_flag("dlc", ",".join(dlc_ids))  # fichas DLC liberadas: ANTES da flag do personagem
         escrever_flag(o["flag"], o["valor"] if valor is None else valor)
     except ErroInstalacao as e:
         return {"ok": False, "msg": str(e)}
     except OSError as e:
-        return {"ok": False, "msg": f"não consegui gravar a opção ({e.strerror or e})."}
+        return {"ok": False, "msg": t(f"não consegui gravar a opção ({e.strerror or e}).",
+                                       f"could not save the option ({e.strerror or e}).")}
     if not reiniciar and achar_pid("re9.exe") and not script_carregou():
         reiniciar = True      # REFramework/script ainda não rodou nesta sessão do jogo
     if reiniciar:
-        msg = "LIGADO. Feche e abra o jogo UMA vez para ativar o script novo; depois liga/desliga na hora."
+        msg = t("LIGADO. Feche e abra o jogo UMA vez para ativar o script novo; depois liga/desliga na hora.",
+                "ON. Close and reopen the game ONCE to load the new script; after that it toggles instantly.")
     elif achar_pid("re9.exe"):
-        msg = "LIGADO: vale agora mesmo."
+        msg = t("LIGADO: vale agora mesmo.", "ON: active right now.")
     else:
-        msg = "LIGADO. Vale assim que você abrir o jogo."
+        msg = t("LIGADO. Vale assim que você abrir o jogo.", "ON. Takes effect when you open the game.")
     if extra:
         msg += f" ({extra})"
     return {"ok": True, "ligado": True, "msg": msg}
@@ -333,10 +353,12 @@ def ligar(o, script_origem, dll_reframework, valor=None):
 def desligar(o):
     jogo = pasta_jogo()
     if not jogo:
-        return {"ok": False, "msg": "Não achei a pasta do RE9."}
+        return {"ok": False, "msg": t("Não achei a pasta do RE9.", "Could not find the RE9 folder.")}
     try:
         escrever_flag(o["flag"], "0")
     except OSError as e:
-        return {"ok": False, "msg": f"não consegui gravar a opção ({e.strerror or e})."}
-    msg = "Desligado: voltou ao Leon original." if o["flag"] == "personagem" else "Desligado."
+        return {"ok": False, "msg": t(f"não consegui gravar a opção ({e.strerror or e}).",
+                                       f"could not save the option ({e.strerror or e}).")}
+    msg = (t("Desligado: voltou ao personagem original.", "Off: back to the original character.")
+           if o["flag"] == "personagem" else t("Desligado.", "Off."))
     return {"ok": True, "ligado": False, "msg": msg}

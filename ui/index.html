@@ -44,6 +44,10 @@ header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px
 .status.on .ponto{background:var(--verde);box-shadow:0 0 12px var(--verde);animation:pulsa 1.4s infinite}
 @keyframes pulsa{50%{opacity:.35}}
 .status small{color:var(--dim);letter-spacing:1px}
+.idioma{display:flex;border:1px solid var(--verde3);clip-path:var(--chanfro)}
+.idioma button{background:none;border:0;color:var(--dim);font-family:inherit;font-size:12px;letter-spacing:2px;padding:8px 10px;cursor:pointer}
+.idioma button.sel{background:var(--verde3);color:#fff}
+.idioma button:hover{color:var(--verde)}
 .botoes button{width:40px;height:34px;background:none;border:1px solid var(--verde3);color:var(--verde);font-size:16px;
   cursor:pointer;margin-left:6px;clip-path:var(--chanfro)}
 .botoes button:hover{background:var(--verde3)}
@@ -70,6 +74,7 @@ main::-webkit-scrollbar{width:8px} main::-webkit-scrollbar-thumb{background:var(
 .cabeca h1{font-size:28px;letter-spacing:4px;color:#fff}
 .cabeca h1 span{color:var(--verde)}
 .cabeca .linha{flex:1;height:1px;background:linear-gradient(90deg,var(--verde3),transparent)}
+.grupo{margin:24px 0 12px;font-size:14px;letter-spacing:4px;color:var(--verde2);border-bottom:1px solid var(--verde3);padding-bottom:6px}
 .cartoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
 .cartao{background:linear-gradient(160deg,#0c1814,#070d0b);border:1px solid var(--linha);clip-path:var(--chanfro);
   padding:16px 18px;position:relative;transition:.2s}
@@ -84,6 +89,7 @@ main::-webkit-scrollbar{width:8px} main::-webkit-scrollbar-thumb{background:var(
 .tecla{font-family:Consolas,monospace;font-size:11px;color:var(--verde);border:1px solid var(--verde3);padding:2px 6px}
 .selo{font-size:10px;letter-spacing:2px;color:var(--amarelo);border:1px solid #6b5a12;padding:2px 6px}
 .erro{margin-top:8px;font-size:12px;color:var(--vermelho);font-family:"Segoe UI",sans-serif}
+.aviso{margin-top:8px;font-size:12px;color:var(--amarelo);font-family:"Segoe UI",sans-serif}
 /* chave */
 .chave{width:58px;height:26px;border:1px solid var(--verde3);background:#050a08;position:relative;cursor:pointer;clip-path:var(--chanfro);flex:none}
 .chave::after{content:"OFF";position:absolute;top:3px;left:3px;width:28px;height:18px;background:#1a2a23;color:var(--dim);
@@ -128,12 +134,13 @@ footer .tit{color:var(--dim);letter-spacing:3px;font-size:11px;margin-bottom:6px
     </div>
     <div class="arrasta pywebview-drag-region"></div>
     <div class="status" id="status"><span class="ponto"></span><span id="statusTxt">AGUARDANDO O JOGO</span><small id="versao"></small></div>
+    <div class="idioma" id="idioma"><button data-l="pt" onclick="trocarIdioma('pt')">PT</button><button data-l="en" onclick="trocarIdioma('en')">EN</button><button data-l="es" title="Español" onclick="trocarIdioma('es')">ES</button><button data-l="ja" title="日本語" onclick="trocarIdioma('ja')">日本</button><button data-l="zh" title="简体中文" onclick="trocarIdioma('zh')">中文</button></div>
     <div class="botoes"><button onclick="pywebview.api.minimizar()">—</button><button class="x" onclick="pywebview.api.fechar()">✕</button></div>
   </header>
   <nav>
-    <div class="titulo">MÓDULOS</div>
+    <div class="titulo" data-i="modulos">MÓDULOS</div>
     <div id="abas"></div>
-    <div class="rodape-nav">Atalhos funcionam com o jogo aberto na frente.<br>Ao fechar o trainer, tudo é desligado.</div>
+    <div class="rodape-nav" data-i="rodape">Atalhos funcionam com o jogo aberto na frente.<br>Ao fechar o trainer, tudo é desligado.</div>
   </nav>
   <main id="main"></main>
   <footer><div class="tit">CONSOLE</div><div id="log"></div></footer>
@@ -141,8 +148,49 @@ footer .tit{color:var(--dim);letter-spacing:3px;font-size:11px;margin-bottom:6px
 <div class="toast" id="toast"></div>
 
 <script>
-let CAT=null, ABA="jogador", EST={ligadas:[],erros:{}}, editando=false;
+let CAT=null, ABA="jogador", EST={ligadas:[],erros:{}}, editando=false, LANG="pt";
 const $=s=>document.querySelector(s);
+const TXT={
+  pt:{modulos:"MÓDULOS",rodape:"Atalhos funcionam com o jogo aberto na frente.<br>Ao fechar o trainer, tudo é desligado.",
+      aguardando:"AGUARDANDO O JOGO",conectado:"CONECTADO",feito:"feito p/",
+      trocaTit:"TROCA DE PERSONAGEM",trocaTxt:"Liga e desliga NA HORA, com o jogo aberto.<br>Só na primeira vez é preciso fechar e abrir o jogo.",
+      novo:"novo valor",aplicar:"APLICAR",breve:"EM BREVE",ligado:"LIGADO",desligado:"desligado",
+      naoFunciona:"Essa opção ainda não funciona na versão atual do jogo.",seloDlc:"PRECISA DA DLC",seloPak:"NÃO INSTALADA",faltaPak:"Falta o arquivo desta skin na pasta pak_mods do jogo.",faltaDlc:"Essa roupa é DLC e não está instalada no seu jogo.",numero:"Digite um número.",aplicado:"Valor aplicado.",atual:"atual: "},
+  en:{modulos:"MODULES",rodape:"Hotkeys work while the game is in front.<br>Closing the trainer turns everything off.",
+      aguardando:"WAITING FOR THE GAME",conectado:"CONNECTED",feito:"made for",
+      trocaTit:"CHARACTER SWAP",trocaTxt:"Turns on and off INSTANTLY, with the game running.<br>Only the first time you need to close and reopen the game.",
+      novo:"new value",aplicar:"APPLY",breve:"SOON",ligado:"ON",desligado:"off",
+      naoFunciona:"This option does not work on the current game version yet.",seloDlc:"DLC REQUIRED",seloPak:"NOT INSTALLED",faltaPak:"The file for this skin is missing from the game's pak_mods folder.",faltaDlc:"This costume is DLC and is not installed in your game.",numero:"Type a number.",aplicado:"Value applied.",atual:"current: "},
+  es:{modulos:"MÓDULOS",rodape:"Los atajos funcionan con el juego en primer plano.<br>Al cerrar el trainer, todo se desactiva.",
+      aguardando:"ESPERANDO EL JUEGO",conectado:"CONECTADO",feito:"hecho para",
+      trocaTit:"CAMBIO DE PERSONAJE",trocaTxt:"Se activa y desactiva AL INSTANTE, con el juego abierto.<br>Solo la primera vez hay que cerrar y abrir el juego.",
+      novo:"nuevo valor",aplicar:"APLICAR",breve:"PRONTO",ligado:"ACTIVADO",desligado:"desactivado",
+      naoFunciona:"Esta opción todavía no funciona en la versión actual del juego.",seloDlc:"REQUIERE DLC",seloPak:"NO INSTALADA",faltaPak:"Falta el archivo de esta skin en la carpeta pak_mods del juego.",faltaDlc:"Este traje es DLC y no está instalado en tu juego.",numero:"Escribe un número.",aplicado:"Valor aplicado.",atual:"actual: "},
+  ja:{modulos:"モジュール",rodape:"ホットキーはゲームが前面にあるときに使えます。<br>トレーナーを閉じるとすべてオフになります。",
+      aguardando:"ゲームを待機中",conectado:"接続済み",feito:"対応版",
+      trocaTit:"キャラクター切り替え",trocaTxt:"ゲームを起動したまま、すぐにオン・オフできます。<br>初回のみゲームの再起動が必要です。",
+      novo:"新しい値",aplicar:"適用",breve:"近日対応",ligado:"オン",desligado:"オフ",
+      naoFunciona:"この項目は現在のゲームバージョンではまだ動作しません。",seloDlc:"DLCが必要",seloPak:"未インストール",faltaPak:"このスキンのファイルがゲームのpak_modsフォルダーにありません。",faltaDlc:"この衣装はDLCで、インストールされていません。",numero:"数字を入力してください。",aplicado:"値を適用しました。",atual:"現在: "},
+  zh:{modulos:"模块",rodape:"游戏在前台时快捷键有效。<br>关闭修改器会关闭所有功能。",
+      aguardando:"等待游戏启动",conectado:"已连接",feito:"适用于",
+      trocaTit:"角色切换",trocaTxt:"游戏运行时可即时开启和关闭。<br>仅首次需要关闭并重新打开游戏。",
+      novo:"新数值",aplicar:"应用",breve:"即将推出",ligado:"已开启",desligado:"已关闭",
+      naoFunciona:"此选项尚不支持当前游戏版本。",seloDlc:"需要DLC",seloPak:"未安装",faltaPak:"游戏的 pak_mods 文件夹中缺少此皮肤的文件。",faltaDlc:"此服装为DLC，你的游戏中未安装。",numero:"请输入数字。",aplicado:"数值已应用。",atual:"当前："}
+};
+const T=k=>(TXT[LANG]||TXT.pt)[k];
+const LOC={pt:"pt-BR",en:"en-US",es:"es-ES",ja:"ja-JP",zh:"zh-CN"};
+const NUM=()=>LOC[LANG]||"en-US";
+function textosFixos(){
+  document.documentElement.lang=LANG==="zh"?"zh-Hans":LANG==="pt"?"pt-BR":LANG;
+  document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=T(e.dataset.i));
+  document.querySelectorAll("#idioma button").forEach(b=>b.classList.toggle("sel",b.dataset.l===LANG));
+}
+async function trocarIdioma(l){
+  if(l===LANG)return;
+  await pywebview.api.definir_idioma(l);
+  CAT=await pywebview.api.catalogo(); LANG=CAT.idioma||l;
+  textosFixos(); await puxar(true);
+}
 
 function toast(msg,ruim){const t=$("#toast");t.textContent=msg;t.className="toast vis"+(ruim?" ruim":"");
   clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast",2600)}
@@ -159,10 +207,11 @@ function desenhar(){
   const ops=CAT.opcoes.filter(o=>o.cat===ABA);
   let h=`<div class="cabeca"><h1><span>${c.icone}</span> ${c.nome}</h1><div class="linha"></div></div>`;
   if(ABA==="personagem"){
-    h+=`<div class="vazio" style="margin-bottom:14px"><b>TROCA DE PERSONAGEM</b>Liga e desliga NA HORA, com o jogo aberto.<br>Só na primeira vez é preciso fechar e abrir o jogo.</div>`;
+    h+=`<div class="vazio" style="margin-bottom:14px"><b>${T("trocaTit")}</b>${T("trocaTxt")}</div>`;
   }
-  h+=`<div class="cartoes">`+ops.map(cartao).join("")+`</div>`;
-  $("#main").innerHTML=h;
+  const gs=[...new Set(ops.map(o=>o.grupo||""))].sort((a,b)=>(a?1:0)-(b?1:0));
+  h+=gs.map(g=>(g?`<div class="grupo">${g}</div>`:"")+`<div class="cartoes">`+ops.filter(o=>(o.grupo||"")===g).map(cartao).join("")+`</div>`).join("");
+  const m=$("#main"), y=m._aba===ABA?m.scrollTop:0; m.innerHTML=h; m._aba=ABA; m.scrollTop=y;
   atualizarValores();
 }
 
@@ -172,34 +221,34 @@ function cartao(o){
   if(o.valores){
     v=`<div class="valores">`+o.valores.map((x,i)=>`
       <div class="valor"><label>${x.nome}<br><span class="atual" id="v-${o.id}-${i}">—</span></label>
-      <input id="in-${o.id}-${i}" placeholder="novo valor" onfocus="editando=true" onblur="editando=false"
+      <input id="in-${o.id}-${i}" placeholder="${T("novo")}" onfocus="editando=true" onblur="editando=false"
         onkeydown="if(event.key==='Enter')aplicar('${o.id}',${i})">
-      <button class="btn" onclick="aplicar('${o.id}',${i})">APLICAR</button>
-      ${x.atalhos?`<div class="rapidos">${x.atalhos.map(a=>`<button class="btn" onclick="rapido('${o.id}',${i},${a})">${a.toLocaleString("pt-BR")}</button>`).join("")}</div>`:""}
+      <button class="btn" onclick="aplicar('${o.id}',${i})">${T("aplicar")}</button>
+      ${x.atalhos?`<div class="rapidos">${x.atalhos.map(a=>`<button class="btn" onclick="rapido('${o.id}',${i},${a})">${a.toLocaleString(NUM())}</button>`).join("")}</div>`:""}
       </div>`).join("")+`</div>`;
   }
   return `<div class="cartao ${on?"on":""} ${o.disponivel?"":"off-disp"}" id="c-${o.id}">
     <div class="topo-c"><h3>${o.nome}</h3>${o.tecla?`<span class="tecla">${o.tecla}</span>`:""}
-    ${o.disponivel?"":`<span class="selo">EM BREVE</span>`}
+    ${o.disponivel?"":`<span class="selo">${o.falta_pak?T("seloPak"):o.falta_dlc?T("seloDlc"):T("breve")}</span>`}
     <div class="chave" onclick="alternar('${o.id}')"></div></div>
-    <div class="desc">${o.desc}</div>${erro?`<div class="erro">✖ ${erro}</div>`:""}${v}</div>`;
+    <div class="desc">${o.desc}</div>${o.aviso?`<div class="aviso">⚠ ${o.aviso}</div>`:""}${erro?`<div class="erro">✖ ${erro}</div>`:""}${v}</div>`;
 }
 
 async function alternar(id){
   const o=CAT.opcoes.find(x=>x.id===id);
-  if(!o.disponivel){toast("Essa opção ainda não funciona na versão atual do jogo.",true);return}
+  if(!o.disponivel){toast(o.falta_pak?T("faltaPak"):o.falta_dlc?T("faltaDlc"):T("naoFunciona"),true);return}
   const r=await pywebview.api.alternar(id);
-  if(!r.ok)toast(r.msg,true); else toast(r.msg?`${o.nome}: ${r.msg}`:`${o.nome}: ${r.ligado?"LIGADO":"desligado"}`);
+  if(!r.ok)toast(r.msg,true); else toast(r.msg?`${o.nome}: ${r.msg}`:`${o.nome}: ${r.ligado?T("ligado"):T("desligado")}`);
   await puxar(true);
 }
 window.aoAtalho=async id=>{const o=CAT.opcoes.find(x=>x.id===id);await puxar(true);
-  toast(`${o.nome}: ${EST.ligadas.includes(id)?"LIGADO":"desligado"}`)}
+  toast(`${o.nome}: ${EST.ligadas.includes(id)?T("ligado"):T("desligado")}`)}
 
 async function aplicar(id,i){
   const el=$(`#in-${id}-${i}`); const val=el.value.trim().replace(",",".");
-  if(val===""||isNaN(Number(val))){toast("Digite um número.",true);return}
+  if(val===""||isNaN(Number(val))){toast(T("numero"),true);return}
   const r=await pywebview.api.escrever(id,i,Number(val));
-  if(r.ok){toast("Valor aplicado.");el.value=""} else toast(r.msg,true);
+  if(r.ok){toast(T("aplicado"));el.value=""} else toast(r.msg,true);
   atualizarValores();
 }
 async function rapido(id,i,a){$(`#in-${id}-${i}`).value=a;aplicar(id,i)}
@@ -207,7 +256,7 @@ async function rapido(id,i,a){$(`#in-${id}-${i}`).value=a;aplicar(id,i)}
 async function atualizarValores(){
   for(const o of CAT.opcoes.filter(o=>o.cat===ABA&&o.valores)){
     const vs=await pywebview.api.valores(o.id);
-    vs.forEach((v,i)=>{const el=$(`#v-${o.id}-${i}`);if(el)el.textContent=v===null?"—":"atual: "+(typeof v==="number"?v.toLocaleString("pt-BR"):v)});
+    vs.forEach((v,i)=>{const el=$(`#v-${o.id}-${i}`);if(el)el.textContent=v===null?"—":T("atual")+(typeof v==="number"?v.toLocaleString(NUM()):v)});
   }
 }
 
@@ -216,8 +265,8 @@ async function puxar(forcar){
   const mudou=forcar||JSON.stringify(e.ligadas)!==JSON.stringify(EST.ligadas)||JSON.stringify(e.erros)!==JSON.stringify(EST.erros);
   EST=e;
   $("#status").className="status"+(e.conectado?" on":"");
-  $("#statusTxt").textContent=e.conectado?"CONECTADO":"AGUARDANDO O JOGO";
-  $("#versao").textContent=e.conectado?("v"+e.versao+(e.versao!==e.versao_alvo?" ⚠ feito p/ "+e.versao_alvo:"")):"";
+  $("#statusTxt").textContent=e.conectado?T("conectado"):T("aguardando");
+  $("#versao").textContent=e.conectado?("v"+e.versao+(e.versao!==e.versao_alvo?" ⚠ "+T("feito")+" "+e.versao_alvo:"")):"";
   $("#log").innerHTML=e.log.map(l=>`<div>${l}</div>`).join("")+`<div><span class="cursor"></span></div>`;
   if(mudou&&!editando){abas();desenhar()}
 }
@@ -226,7 +275,8 @@ function glitch(){const l=$("#logo");l.classList.add("glitch");setTimeout(()=>l.
   setTimeout(glitch,2500+Math.random()*4000)}
 
 window.addEventListener("pywebviewready",async()=>{
-  CAT=await pywebview.api.catalogo();
+  CAT=await pywebview.api.catalogo(); LANG=CAT.idioma||"pt";
+  textosFixos();
   abas();desenhar();glitch();
   setInterval(()=>puxar(false),700);
   setInterval(()=>{if(!editando)atualizarValores()},1000);

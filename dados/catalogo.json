@@ -3,27 +3,32 @@
   {
    "id": "jogador",
    "nome": "JOGADOR",
-   "icone": "◆"
+   "icone": "◆",
+   "nome_en": "PLAYER"
   },
   {
    "id": "armas",
    "nome": "ARMAS",
-   "icone": "✦"
+   "icone": "✦",
+   "nome_en": "WEAPONS"
   },
   {
    "id": "combate",
    "nome": "COMBATE",
-   "icone": "⚔"
+   "icone": "⚔",
+   "nome_en": "COMBAT"
   },
   {
    "id": "itens",
    "nome": "ITENS & DINHEIRO",
-   "icone": "$"
+   "icone": "$",
+   "nome_en": "ITEMS & MONEY"
   },
   {
    "id": "personagem",
    "nome": "PERSONAGEM",
-   "icone": "☗"
+   "icone": "☗",
+   "nome_en": "CHARACTER"
   }
  ],
  "opcoes": [
@@ -35,7 +40,9 @@
    "scripts": [
     "291"
    ],
-   "tecla": "Ctrl+F1"
+   "tecla": "Ctrl+F1",
+   "nome_en": "God mode",
+   "desc_en": "Enemy attacks don't hit you."
   },
   {
    "id": "invisivel",
@@ -45,7 +52,9 @@
    "scripts": [
     "1365"
    ],
-   "tecla": "Ctrl+F2"
+   "tecla": "Ctrl+F2",
+   "nome_en": "Invisible mode",
+   "desc_en": "Enemies can't see you."
   },
   {
    "id": "vida",
@@ -62,7 +71,19 @@
      "offs": [
       "0"
      ],
-     "tipo": "4bytes"
+     "tipo": "4bytes",
+     "faixa": [
+      0,
+      100000
+     ],
+     "limite": [
+      0,
+      100000
+     ],
+     "max_de": 1,
+     "recarregar": "tome um golpe ou cure-se",
+     "nome_en": "Current health",
+     "recarregar_en": "take a hit or heal"
     },
     {
      "nome": "Vida máxima",
@@ -70,9 +91,22 @@
      "offs": [
       "8"
      ],
-     "tipo": "4bytes"
+     "tipo": "4bytes",
+     "faixa": [
+      1,
+      100000
+     ],
+     "limite": [
+      1,
+      100000
+     ],
+     "recarregar": "tome um golpe ou cure-se",
+     "nome_en": "Max health",
+     "recarregar_en": "take a hit or heal"
     }
-   ]
+   ],
+   "nome_en": "Edit health",
+   "desc_en": "Shows and changes current and max health. Take a hit or heal once to load it."
   },
   {
    "id": "tempo",
@@ -81,7 +115,9 @@
    "desc": "Para o relógio do jogo.",
    "scripts": [
     "1369"
-   ]
+   ],
+   "nome_en": "Freeze game time",
+   "desc_en": "Stops the in-game clock."
   },
   {
    "id": "fov",
@@ -102,28 +138,39 @@
       20,
       30,
       45
-     ]
+     ],
+     "nome_en": "Extra degrees"
     }
-   ]
+   ],
+   "nome_en": "Field of view (FOV)",
+   "desc_en": "Widens the camera view. On = +20 degrees; adjust below (0 to 60)."
   },
   {
    "id": "municao",
    "cat": "armas",
    "nome": "Munição infinita",
    "desc": "O pente fica sempre cheio (vale depois do primeiro tiro).",
+   "aviso": "Risco: não salve o jogo com isto ligado (a munição alterada pode ficar gravada no save).",
    "scripts": [
     "28"
    ],
-   "tecla": "Ctrl+F3"
+   "tecla": "Ctrl+F3",
+   "nome_en": "Infinite ammo",
+   "desc_en": "The magazine is always full (works after the first shot).",
+   "aviso_en": "Risk: don't save the game with this on (the changed ammo may be stored in the save)."
   },
   {
    "id": "reserva",
    "cat": "armas",
    "nome": "Munição de reserva 999",
    "desc": "Depois de recarregar, a munição guardada vira 999.",
+   "aviso": "Risco: não salve o jogo com isto ligado (os 999 podem ficar gravados no save).",
    "scripts": [
     "4"
-   ]
+   ],
+   "nome_en": "Reserve ammo 999",
+   "desc_en": "After reloading, your stored ammo becomes 999.",
+   "aviso_en": "Risk: don't save the game with this on (the 999 may be stored in the save)."
   },
   {
    "id": "coice",
@@ -132,7 +179,9 @@
    "desc": "A arma não pula ao atirar.",
    "scripts": [
     "276"
-   ]
+   ],
+   "nome_en": "No recoil",
+   "desc_en": "The gun doesn't kick when firing."
   },
   {
    "id": "mira",
@@ -141,7 +190,9 @@
    "desc": "A mira não abre; todo tiro vai no centro.",
    "scripts": [
     "45"
-   ]
+   ],
+   "nome_en": "Perfect aim",
+   "desc_en": "The crosshair doesn't spread; every shot goes to the center."
   },
   {
    "id": "atributos",
@@ -156,21 +207,26 @@
      "nome": "Velocidade de recarga (1 = normal)",
      "end": "lod",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Reload speed (1 = normal)"
     },
     {
      "nome": "Cadência personalizada (0 desliga, 1 liga)",
      "end": "ss+20",
      "offs": [],
-     "tipo": "byte"
+     "tipo": "byte",
+     "nome_en": "Custom fire rate (0 off, 1 on)"
     },
     {
      "nome": "Intervalo entre tiros (menor = mais rápido)",
      "end": "ss+8",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Time between shots (lower = faster)"
     }
-   ]
+   ],
+   "nome_en": "Weapon editor (reload and fire rate)",
+   "desc_en": "Switch weapons once to load the data."
   },
   {
    "id": "dano",
@@ -185,27 +241,33 @@
      "nome": "Multiplicador de dano",
      "end": "wp+28",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Damage multiplier"
     },
     {
      "nome": "Multiplicador de atordoamento",
      "end": "wp",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Stun multiplier"
     },
     {
      "nome": "Chance de crítico",
      "end": "dwp",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Critical chance"
     },
     {
      "nome": "Dano crítico",
      "end": "dwp+8",
      "offs": [],
-     "tipo": "float"
+     "tipo": "float",
+     "nome_en": "Critical damage"
     }
-   ]
+   ],
+   "nome_en": "Weapon damage editor",
+   "desc_en": "Applies to all weapons. 0 = weapon default."
   },
   {
    "id": "laser",
@@ -215,8 +277,55 @@
    "flag": "laser",
    "valor": "1",
    "nome": "Mira laser",
-   "desc": "Quando você puxa a mira, um ponto vermelho marca onde o tiro vai acertar, no lugar da mira branca do jogo. Desligado, a mira branca volta.",
-   "scripts": []
+   "desc": "Quando você puxa a mira, um ponto colorido marca onde o tiro vai acertar, no lugar da mira branca do jogo. Desligado, a mira branca volta.",
+   "scripts": [],
+   "nome_en": "Laser sight",
+   "desc_en": "When you aim, a colored dot marks where the shot will land, replacing the game's white crosshair. When off, the white crosshair comes back."
+  },
+  {
+   "id": "laser_verde",
+   "cat": "armas",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "laser_cor",
+   "valor": "verde",
+   "nome": "Laser verde",
+   "nome_en": "Green laser",
+   "desc": "Muda a cor da mira laser para verde. Desligado, volta ao vermelho. Precisa da Mira laser ligada.",
+   "desc_en": "Changes the laser sight color to green. When off, it goes back to red. Requires Laser sight to be on.",
+   "scripts": [],
+   "grupo": "COR DO LASER",
+   "grupo_en": "LASER COLOR"
+  },
+  {
+   "id": "laser_azul",
+   "cat": "armas",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "laser_cor",
+   "valor": "azul",
+   "nome": "Laser azul",
+   "nome_en": "Blue laser",
+   "desc": "Muda a cor da mira laser para azul. Desligado, volta ao vermelho. Precisa da Mira laser ligada.",
+   "desc_en": "Changes the laser sight color to blue. When off, it goes back to red. Requires Laser sight to be on.",
+   "scripts": [],
+   "grupo": "COR DO LASER",
+   "grupo_en": "LASER COLOR"
+  },
+  {
+   "id": "laser_roxo",
+   "cat": "armas",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "laser_cor",
+   "valor": "roxo",
+   "nome": "Laser roxo",
+   "nome_en": "Purple laser",
+   "desc": "Muda a cor da mira laser para roxo. Desligado, volta ao vermelho. Precisa da Mira laser ligada.",
+   "desc_en": "Changes the laser sight color to purple. When off, it goes back to red. Requires Laser sight to be on.",
+   "scripts": [],
+   "grupo": "COR DO LASER",
+   "grupo_en": "LASER COLOR"
   },
   {
    "id": "aparar",
@@ -226,7 +335,9 @@
    "scripts": [
     "383",
     "388"
-   ]
+   ],
+   "nome_en": "Auto parry",
+   "desc_en": "Perfect block on its own when an attack comes."
   },
   {
    "id": "segurar",
@@ -235,7 +346,9 @@
    "desc": "Segurando a defesa, todo bloqueio é perfeito.",
    "scripts": [
     "391"
-   ]
+   ],
+   "nome_en": "Hold guard = perfect block",
+   "desc_en": "While holding guard, every block is perfect."
   },
   {
    "id": "bloqueio",
@@ -244,7 +357,9 @@
    "desc": "Bloqueia sozinho (bloqueio normal).",
    "scripts": [
     "392"
-   ]
+   ],
+   "nome_en": "Auto block",
+   "desc_en": "Blocks on its own (normal block)."
   },
   {
    "id": "pisao",
@@ -253,7 +368,9 @@
    "desc": "O pisão/execução funciona com qualquer vida do inimigo.",
    "scripts": [
     "1224"
-   ]
+   ],
+   "nome_en": "Melee finisher always available",
+   "desc_en": "The stomp/finisher works at any enemy health."
   },
   {
    "id": "morte",
@@ -263,7 +380,9 @@
    "scripts": [
     "1224",
     "1230"
-   ]
+   ],
+   "nome_en": "Finisher kills instantly",
+   "desc_en": "The melee finisher kills the enemy in one go."
   },
   {
    "id": "dinheiro",
@@ -282,13 +401,26 @@
       "90"
      ],
      "tipo": "4bytes",
+     "faixa": [
+      0,
+      99999999
+     ],
+     "limite": [
+      0,
+      9999999
+     ],
+     "recarregar": "abra a loja",
      "atalhos": [
       100000,
       1000000,
       9999999
-     ]
+     ],
+     "nome_en": "Points",
+     "recarregar_en": "open the shop"
     }
-   ]
+   ],
+   "nome_en": "Money (shop points)",
+   "desc_en": "Open the shop to load it. After changing it, buy or sell something to refresh."
   },
   {
    "id": "cp",
@@ -306,12 +438,25 @@
       "10"
      ],
      "tipo": "4bytes",
+     "faixa": [
+      0,
+      99999999
+     ],
+     "limite": [
+      0,
+      9999999
+     ],
+     "recarregar": "abra a loja de conteúdo especial",
      "atalhos": [
       10000,
       99999
-     ]
+     ],
+     "nome_en": "CP",
+     "recarregar_en": "open the special content shop"
     }
-   ]
+   ],
+   "nome_en": "CP points",
+   "desc_en": "Open the special content shop to load it."
   },
   {
    "id": "item",
@@ -328,7 +473,19 @@
      "offs": [
       "0"
      ],
-     "tipo": "4bytes"
+     "tipo": "4bytes",
+     "faixa": [
+      0,
+      9999
+     ],
+     "limite": [
+      0,
+      9999
+     ],
+     "max_de": 1,
+     "recarregar": "mova o item no inventário",
+     "nome_en": "Quantity",
+     "recarregar_en": "move the item in the inventory"
     },
     {
      "nome": "Máximo por espaço",
@@ -336,9 +493,22 @@
      "offs": [
       "-4"
      ],
-     "tipo": "4bytes"
+     "tipo": "4bytes",
+     "faixa": [
+      1,
+      9999
+     ],
+     "limite": [
+      1,
+      9999
+     ],
+     "recarregar": "mova o item no inventário",
+     "nome_en": "Max per slot",
+     "recarregar_en": "move the item in the inventory"
     }
-   ]
+   ],
+   "nome_en": "Item quantity",
+   "desc_en": "Move an item in the inventory to load it (consumables only)."
   },
   {
    "id": "materiais",
@@ -353,9 +523,12 @@
      "nome": "Não precisa de sangue infectado (0/1)",
      "end": "jc",
      "offs": [],
-     "tipo": "byte"
+     "tipo": "byte",
+     "nome_en": "No infected blood needed (0/1)"
     }
-   ]
+   ],
+   "nome_en": "Craft without materials",
+   "desc_en": "Craft even without the materials."
   },
   {
    "id": "destacar",
@@ -364,7 +537,23 @@
    "desc": "Itens e objetos usáveis ficam marcados.",
    "scripts": [
     "312"
-   ]
+   ],
+   "nome_en": "Highlight interactive items",
+   "desc_en": "Usable items and objects are marked."
+  },
+  {
+   "id": "pers_leon",
+   "cat": "personagem",
+   "nome": "Leon (para a Grace)",
+   "nome_en": "Leon (for Grace)",
+   "desc": "Nas partes da Grace, ela vira o Leon (de camisa, sem o casaco) e continua com as animações dela. Jogando com o Leon, não muda nada. Troca na hora; ligar um desliga o outro.",
+   "desc_en": "In Grace's sections, she becomes Leon (shirt, no jacket) while keeping her own animations. Playing as Leon, nothing changes. Swaps instantly; turning one on turns the other off.",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "leon",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_hunk",
@@ -375,7 +564,11 @@
    "valor": "hunk",
    "nome": "Comandante (HUNK)",
    "desc": "Tático todo de preto, máscara de gás de lentes vermelhas. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Commander (HUNK)",
+   "desc_en": "All-black tactical gear, gas mask with red lenses. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_leon_0153",
@@ -386,7 +579,11 @@
    "valor": "leon_0153",
    "nome": "Leon - uniforme RPD",
    "desc": "O uniforme de policial de Raccoon City. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Leon - RPD uniform",
+   "desc_en": "The Raccoon City police uniform. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_grace",
@@ -397,7 +594,11 @@
    "valor": "grace",
    "nome": "Grace",
    "desc": "Jaqueta de couro vermelha e moletom com capuz. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Grace",
+   "desc_en": "Red leather jacket and hoodie. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_grace_fbi",
@@ -408,7 +609,11 @@
    "valor": "grace_fbi",
    "nome": "Grace - jaqueta azul",
    "desc": "Blazer azul-marinho. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Grace - blue jacket",
+   "desc_en": "Navy blue blazer. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_sherry",
@@ -419,18 +624,11 @@
    "valor": "sherry",
    "nome": "Sherry",
    "desc": "Camisa branca e saia. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
-  },
-  {
-   "id": "pers_ch8000",
-   "cat": "personagem",
-   "tipo": "mod",
-   "script": "requiemx_personagem.lua",
-   "flag": "personagem",
-   "valor": "ch8000",
-   "nome": "Homem da cicatriz",
-   "desc": "Terno branco e sobretudo preto. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Sherry",
+   "desc_en": "White shirt and skirt. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_ch5100",
@@ -441,29 +639,11 @@
    "valor": "ch5100",
    "nome": "Velho do capacete de lente",
    "desc": "Capuz cinza e óculos mecânico. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
-  },
-  {
-   "id": "pers_ch1500",
-   "cat": "personagem",
-   "tipo": "mod",
-   "script": "requiemx_personagem.lua",
-   "flag": "personagem",
-   "valor": "ch1500",
-   "nome": "Careca de terno e óculos",
-   "desc": "Terno escuro e gravata vinho. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
-  },
-  {
-   "id": "pers_ch1510",
-   "cat": "personagem",
-   "tipo": "mod",
-   "script": "requiemx_personagem.lua",
-   "flag": "personagem",
-   "valor": "ch1510",
-   "nome": "Homem de headset e colete",
-   "desc": "Camisa branca, colete e headset. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Old man with lens helmet",
+   "desc_en": "Gray hood and mechanical goggles. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_ch1800",
@@ -474,7 +654,11 @@
    "valor": "ch1800",
    "nome": "Loira de casaco",
    "desc": "Casaco vinho e calça jeans. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Blonde woman in coat",
+   "desc_en": "Burgundy coat and jeans. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_ch1300",
@@ -485,7 +669,11 @@
    "valor": "ch1300",
    "nome": "Mulher pálida",
    "desc": "Roupa branca. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Pale woman",
+   "desc_en": "White clothes. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
   },
   {
    "id": "pers_merc",
@@ -496,7 +684,62 @@
    "valor": "merc",
    "nome": "Mercenário",
    "desc": "Capacete, máscara e casaco de pele. Troca na hora; ligar um desliga o outro.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Mercenary",
+   "desc_en": "Helmet, mask and fur coat. Swaps instantly; turning one on turns the other off.",
+   "grupo": "DO PRÓPRIO REQUIEM",
+   "grupo_en": "FROM REQUIEM ITSELF"
+  },
+  {
+   "id": "pers_leon_0150",
+   "cat": "personagem",
+   "nome": "Leon - camisa e jaqueta (DLC)",
+   "nome_en": "Leon - shirt and jacket (DLC)",
+   "desc": "Camisa com jaqueta por cima. Precisa da roupa DLC instalada no jogo. Troca na hora; ligar um desliga o outro.",
+   "desc_en": "Shirt with a jacket over it. Requires the DLC costume installed in the game. Swaps instantly; turning one on turns the other off.",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "leon_0150",
+   "dlc": [
+    "natives/stm/character/ch/ch01/0150/40/00/ch0150_40_00.mesh.250925211"
+   ],
+   "grupo": "LEON - ROUPAS DLC",
+   "grupo_en": "LEON - DLC COSTUMES"
+  },
+  {
+   "id": "pers_leon_0151",
+   "cat": "personagem",
+   "nome": "Leon - colete tático (DLC)",
+   "nome_en": "Leon - tactical vest (DLC)",
+   "desc": "Camisa com colete tático. Precisa da roupa DLC instalada no jogo. Troca na hora; ligar um desliga o outro.",
+   "desc_en": "Shirt with a tactical vest. Requires the DLC costume installed in the game. Swaps instantly; turning one on turns the other off.",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "leon_0151",
+   "dlc": [
+    "natives/stm/character/ch/ch01/0151/40/00/ch0151_40_00.mesh.250925211"
+   ],
+   "grupo": "LEON - ROUPAS DLC",
+   "grupo_en": "LEON - DLC COSTUMES"
+  },
+  {
+   "id": "pers_leon_0152",
+   "cat": "personagem",
+   "nome": "Leon - jaqueta de pelo (DLC)",
+   "nome_en": "Leon - fur jacket (DLC)",
+   "desc": "Jaqueta com gola de pelo. Precisa da roupa DLC instalada no jogo. Troca na hora; ligar um desliga o outro.",
+   "desc_en": "Jacket with a fur collar. Requires the DLC costume installed in the game. Swaps instantly; turning one on turns the other off.",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "personagem",
+   "valor": "leon_0152",
+   "dlc": [
+    "natives/stm/character/ch/ch01/0152/40/00/ch0152_40_00.mesh.250925211"
+   ],
+   "grupo": "LEON - ROUPAS DLC",
+   "grupo_en": "LEON - DLC COSTUMES"
   },
   {
    "id": "armas",
@@ -507,7 +750,25 @@
    "valor": "1",
    "nome": "Ocultar armas guardadas",
    "desc": "Esconde as armas nas costas, no coldre e na cintura. A arma que você saca aparece normalmente.",
-   "scripts": []
+   "scripts": [],
+   "nome_en": "Hide holstered weapons",
+   "desc_en": "Hides the weapons on your back, holster and waist. The weapon in your hands shows normally."
+  },
+  {
+   "id": "holograma",
+   "cat": "personagem",
+   "tipo": "mod",
+   "script": "requiemx_personagem.lua",
+   "flag": "holograma",
+   "valor": "1",
+   "padrao": "1",
+   "nome": "Holograma na troca",
+   "nome_en": "Swap hologram",
+   "desc": "Uma luz verde cobre o corpo durante a troca de personagem e some quando o novo está pronto.",
+   "desc_en": "A green light covers the body while characters are swapped and fades once the new one is ready.",
+   "scripts": [],
+   "grupo": "AJUSTES",
+   "grupo_en": "SETTINGS"
   }
  ]
 }

@@ -9,7 +9,7 @@ a = Analysis(
     ['app.py'],
     pathex=[],
     binaries=binaries,
-    datas=[('ui', 'ui'), ('dados/catalogo.json', 'dados'), ('dados/scripts_132.json', 'dados')],
+    datas=[('ui', 'ui'), ('dados/catalogo.json', 'dados'), ('dados/scripts_132.json', 'dados'), ('dados/idiomas.json', 'dados')],
     hiddenimports=['xxhash'],
     hookspath=[],
     hooksconfig={},
@@ -39,4 +39,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon='dados/icone.ico',
 )
